@@ -15,13 +15,21 @@ export default function Home({ cart, addToCart }) {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isShopMenuOpen, setIsShopMenuOpen] = useState(false);
   const [cartBounce, setCartBounce] = useState(false);
+  var totalItems = cart?.reduce((total, item) => total + (item.quantity || 1), 0) || 0;
   useEffect(() => {
-    window.scrollTo(0, 0);
-    auth.onAuthStateChanged((user) => {
-      if (!user) navigate("/login");
-    });
-    
-  }, [navigate]);
+   totalItems =
+    cart?.reduce((total, item) => total + (item.quantity || 1), 0) || 0;
+
+  if (totalItems > 0) {
+    setCartBounce(true);
+
+    const timeout = setTimeout(() => {
+      setCartBounce(false);
+    }, 600);
+
+    return () => clearTimeout(timeout);
+  }
+}, [cart]);
   useEffect(() => {
     if (cart?.length > 0) {
       setCartBounce(true);
@@ -63,15 +71,15 @@ export default function Home({ cart, addToCart }) {
             )}
           </div>
           <Link to="/contact" className="hover:text-lime-200">Contact</Link>
-          <Link to="/cart" className="relative hover:text-lime-200">
+         <Link to="/cart" className="relative hover:text-lime-200" cart={cart}>
   <i className="fas fa-shopping-cart text-2xl"></i>
 
-  {/* Cart Count Badge with Bounce Animation */}
+  {/* Cart Count Badge */}
   <span
-    className={`absolute -top-3 -right-3 bg-lime-400 text-green-900 text-xs font-bold px-2 rounded-full 
+    className={`absolute -top-3 -right-3 bg-lime-400 text-green-900 text-xs font-bold px-2 rounded-full
       ${cartBounce ? "animate-bounce" : ""}`}
   >
-    {cart?.length || 0}
+   { totalItems || 0}
   </span>
 </Link>
 
@@ -160,9 +168,9 @@ export default function Home({ cart, addToCart }) {
         <h2 className="text-3xl font-bold text-center text-green-800 mb-8">Our Featured Products</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {[
-            { img: "https://t4.ftcdn.net/jpg/12/26/12/43/240_F_1226124396_ks1P4LSlMDnWSQPyoKnWbnhPlfPXHCYW.jpg",name: "Organic Soap", price: 250},
-            { img: "https://t3.ftcdn.net/jpg/08/25/24/74/240_F_825247405_33akDmadMrtObGOGsipqHbn19NoKOU4N.jpg", name: "Organic Spices", price: 400 },
-            { img: "https://t4.ftcdn.net/jpg/00/80/80/01/240_F_80800153_mZhPpHuRLOICxFgmRiH7GOvELJZ2B4Lo.jpg", name: "Green Tea", price: 350 },
+            { img: "https://t4.ftcdn.net/jpg/12/26/12/43/240_F_1226124396_ks1P4LSlMDnWSQPyoKnWbnhPlfPXHCYW.jpg",name: "Organic Soap", price: 250, id: 1 },
+            { img: "https://t3.ftcdn.net/jpg/08/25/24/74/240_F_825247405_33akDmadMrtObGOGsipqHbn19NoKOU4N.jpg", name: "Organic Spices", price: 400, id: 2 },
+            { img: "https://t4.ftcdn.net/jpg/00/80/80/01/240_F_80800153_mZhPpHuRLOICxFgmRiH7GOvELJZ2B4Lo.jpg", name: "Green Tea", price: 350, id: 3 },
           ].map((product, index) => (
             <div key={index} className="bg-white rounded-xl shadow-lg p-5 hover:shadow-2xl transition transform hover:scale-105">
               <img src={product.img} alt={product.name} className="rounded-lg w-full h-52 object-cover mb-4" />

@@ -16,22 +16,9 @@ function App() {
   const [userName, setUserName] = useState("");
   // Cart page items
   const [cart, setCart] = useState([]);
+  console.log("Cart items in App:", cart);
 
-  const addToCart = (product) => {
-    setCart((prevCart) => {
-      const existingItem = prevCart.find(item => item.id === product.id);
-  
-      if (existingItem) {
-        return prevCart.map(item =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-  
-      return [...prevCart, { ...product, quantity: 1 }];
-    });
-  };
+
   
   //update qunatity
   const updateQuantity = (id, newQuantity) => {
@@ -40,8 +27,22 @@ function App() {
     ));
 };
   //Remvove cart
-  const removeFromCart = (productId) => {
-    setCart(cart.filter(item => item.id !== productId));
+  const addToCart = (product) => {
+  setCart((prevCart) => {
+    if (prevCart.some((item) => item.id === product.id)) {
+      return prevCart.map((item) =>
+        item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+      );
+    } else {
+      return [...prevCart, { ...product, quantity: 1 }];
+    }
+  })
+};
+
+const removeFromCart = (index) => {
+  setCart((prevCart) => {
+    return prevCart.filter((_, i) => i !== index);
+  });
 };
   return (
     <BrowserRouter>
@@ -61,7 +62,16 @@ function App() {
 />
 
      <Route path="/profile" element={<ProfilePage userName={userName} />} />
-     <Route path="/cart" element={<CartPage  cart={cart} removeFromCart={removeFromCart} updateQuantity ={updateQuantity } />} />
+     <Route path="/cart" element={<CartPage cart={cart} removeFromCart={removeFromCart} updateQuantity={updateQuantity} />}  />
+     <Route
+  path="/cart"
+  element={
+    <CartPage
+      cart={cart}
+      removeFromCart={removeFromCart}
+    />
+  }
+/>
      <Route path="/checkout" element={<CheckoutPage  CartPage cart={cart}/>} />
      <Route path="/orderplaced" element={<OrderPlaced cart={cart} />}/>
      
